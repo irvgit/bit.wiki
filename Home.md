@@ -1,1 +1,462 @@
 Welcome to the bit wiki!
+
+# Bit
+
+This library is a composable zero-overhead bitwise operation abstraction library, containing over 70 powerful bitwise operation abstractions, that can elegantly and safely perform any desired bitwise operation.
+
+## Example
+- **With** this library:
+```cpp
+auto result = value |
+    bit::enable(i, j, k) |                      // sets bits i, j, k high
+    bit::disable_in_range(from, to) |           // clears bits in the range of {from - to} 
+    bit::copy_high_word(other_value) |          // copies the high word from other_value
+    bit::disable_from_right(trim_right_count) | // disables n bits from the right
+    bit::disable_from_left(left_trim_count);    // disables n bits from the left
+```
+- **Without** this library:
+```cpp
+{
+    auto result = value;
+    result |= 1 << i;                                                                     // set bits i, j, k high
+    result |= 1 << j;
+    result |= 1 << l;
+    result &= ~(((1 << (to - from + 1)) - 1) << from);                                    // clear bits in the range of {from - to} 
+    result &= ~(((1 << (sizeof(value) * 8 / 2)) - 1) << (sizeof(value) * 8 / 2));         // copy the high word from other_value
+    result |= value & (((1 << (sizeof(value) * 8 / 2)) - 1) << (sizeof(value) * 8 / 2));
+    result &= ~((1 << trim_right_count) - 1));                                            // disable n bits from the right
+    result &= ~(((1 << trim_left_count) - 1) << ((sizeof(value) * 8) - left_trim_count)); // disable n bits from the left
+}
+```
+
+## About
+
+- Single header file
+- No dependency
+- Zero-overhead
+- No compiler warnings
+- No implicit behavior
+
+All operations are constexpr and noexcept.
+
+All operations are composable and chainable; can be piped via operator|, for terse left-to-right reading code avoiding nested function calls.
+
+All operations' result values preserve their value, that is, no integral promotion occurs.
+
+All operations enforce explicit behavior, such as preventing implicit conversions and signedness mismatching.
+
+Any operations with side effects are buffered for a single operation assignment, preventing multiple register write operations.
+
+Any operations' comparisons are safe against non-value-preserving integer conversion (do not rely on implicit conversions that change the numeric value).
+
+## Motivation
+
+Raw bitwise operations are core primatives, their use is not ideal beyond simple operations as demonstrated.
+
+Programmers should not litter their codebase with blocks of raw bitwise code just to perform simple operations, as it is horrible for other programmers to sift through just to know what obscured basic operation is being performed.
+
+Instead, by using a zero-overhead abstraction such as this library, code is made terse, descriptive, and homogenous, at no extra cost.
+
+While the standard library's bit header provides some essential facilities, it is very much *some*; is lacking completeness. this library fixes that.
+
+## More Examples
+
+Swapping some bits between 2 values:
+
+- **With** this library:
+```cpp
+value1 | bit::mod::swap(value2, 4, 5, 7);
+```
+
+- **Without** this library:
+```cpp
+auto mask = 0b10110000;
+auto value1_buffer = value1;
+value1 = (value1 & ~mask) | (value2 & mask);
+value2 = (value2 & ~mask) | (value1_buffer & mask);
+```
+
+Real example; Copying the lower word betewen 2 registers to load mcu configuration bits:
+- **With** this library:
+```cpp
+RCC->ICSCR | bit::mod::copy_low_word_from(from_register);
+```
+
+- **Without** this library:
+```cpp
+RCC->ICSCR = (RCC->ICSCR & 0xFFFF0000) | (from_register & 0xFFFF);
+// or
+// RCC->ICSCR = (RCC->ICSCR & (((1 << 16) - 1) << 16)) | (from_register & ((1 << 16) - 1));
+```
+
+
+## Documentation:
+
+There are 2 versions of the API, normal and modifying.
+
+**1)** The normal version is in the root namespace `bit`.
+
+**2)** The modifying version in the namespace `bit::mod`.
+
+The modifying version wraps the normal version, however taking the destination values by reference and modifies them directly.
+
+**1)** Normal version:
+
+- Destination values are passed by value; the original value is not modified, instead the new value is returned.
+- Operations are idempotent and have no side effects except from move and swap variants of which modify their source value.
+
+**2)** Modifying version:
+
+- Destination values are passed by reference and are written to; the original value is modified.
+- Operations are not idempotent and have side effects of both the write to their source and destination values.
+
+### API
+
+- `shift_left/shift_right/bit_and/bit_xor/bit_or`
+- `align_by_weak_shift`
+- `align_by_strong_shift`
+- `and_high_word`
+- `and_low_word`
+- `assign_by_sequence`
+- `bit_size_of`
+- `compare`
+- `copy`
+- `copy_from`
+- `copy_from_to`
+- `copy_high_word`
+- `copy_in_range`
+- `copy_in_range_to`
+- `copy_low_word`
+- `decimal_to_mask`
+- `disable`
+- `disable_from`
+- `disable_from_left`
+- `disable_from_right`
+- `disable_high_word`
+- `disable_in_range`
+- `disable_low_word`
+- `enable`
+- `enable_from`
+- `enable_from_left`
+- `enable_from_right`
+- `enable_high_word`
+- `enable_in_range`
+- `enable_low_word`
+- `equal_size_of`
+- `extract`
+- `extract_from`
+- `extract_high_word`
+- `extract_in_range`
+- `extract_low_word`
+- `get`
+- `half_word_bit_size_of`
+- `high_word_mask`
+- `integers_to_mask`
+- `low_word_mask`
+- `move`
+- `move_from`
+- `move_from_to`
+- `move_high_word`
+- `move_in_range`
+- `move_in_range_to`
+- `move_low_word`
+- `or_high_word`
+- `or_low_word`
+- `reverse`
+- `reverse_from`
+- `reverse_high_word`
+- `reverse_low_word`
+- `reverse_in_range`
+- `set`
+- `set_from`
+- `set_from_left`
+- `set_from_right`
+- `set_in_range`
+- `swap`
+- `swap_from`
+- `swap_half_word`
+- `swap_high_word`
+- `swap_in_range`
+- `swap_low_word`
+- `symetric_compare`
+- `xor_high_word`
+- `xor_low_word`
+
+### Description
+
+#### `shift_left/shift_right/bit_and/bit_xor/bit_or`
+
+Bitwise operator operations for pipe homogenuity without operator precedence or integral promotion.
+
+#### `align_by_weak_shift`
+
+Shifts a given value left or right so that bits in the range of {`p_old_from_index` to end} start at start at `p_from_index`, all bits are shifted.
+
+#### `align_by_strong_shift`
+
+Shifts a given value right then left so that bits in the range of {`p_old_from_index` to end} start at start at `p_from_index`, preceding bits are cleared.
+
+#### `and_high_word`
+
+ANDs `p_value1` with the high word of `p_value2`.
+
+#### `and_low_word`
+
+ANDs `p_value1` with the low word of `p_value2`.
+
+#### `assign_by_sequence`
+
+Assigns the given bit sequence to `p_value1`, from a given offset.
+
+#### `bit_size_of`
+
+Yields the size in bits of tp_type_t`.
+
+#### `compare`
+
+Compares the Ith bit of `value1` with the Ith bit of `value2`.
+
+#### `copy`
+
+Copies each Iths... bits from `p_source` to `p_destination`.
+
+#### `copy_from`
+
+Copies N bits from the Ith position of `p_source1 to `p_destination.
+
+#### `copy_high_word`
+
+Copies the high word of `p_source` to the high word of `p_destination`.
+
+#### `copy_in_range`
+
+Copies bits Ith to Jth from `p_source` to `p_destination`.
+
+#### `copy_low_word`
+
+Copies the low word of `p_source` to the high word of `p_destination`.
+
+#### `decimal_to_mask`
+
+Converts a decimal bit represented value (e.g 1101) into it's binary representation (e.g 0b1101).
+
+#### `disable`
+
+Disables each Iths... bits of a given value.
+
+#### `disable_from`
+
+Disables N bits from the Ith position of the given value.
+
+#### `disable_from_left`
+
+Disables N bits from the left (bit n) of a given value.
+
+#### `disable_from_right`
+
+Disables N bits from the right (bit 0) of a given value.
+
+#### `disable_high_word`
+
+Disables the high word of a given value.
+
+#### `disable_in_range`
+
+Disables bits Ith to Jth of a given value.
+
+#### `disable_low_word`
+
+Disables the low word of a given value.
+
+#### `enable`
+
+Enables each Iths... bits of a given value.
+
+#### `enable_from`
+
+Enables N bits from the Ith position of the given value.
+
+#### `enable_from_left`
+
+Enables N bits from the left (bit n) of a given value.
+
+#### `enable_from_right`
+
+Enables N bits from the right (bit 0) of a given value.
+
+#### `enable_high_word`
+
+Enables the high word of a given value.
+
+#### `enable_in_range`
+
+Enables bits Ith to Jth of a given value.
+
+#### `enable_low_word`
+
+Enables the low word of a given value.
+
+#### `equal_size_of`
+
+Yields true if the size of type1 is equal to the size of type2.
+
+#### `extract`
+
+Extracts each Iths... bits from a given value.
+
+#### `extract_from`
+
+Extracts N bits from the Ith position of the given value.
+
+#### `extract_high_word`
+
+Extracts the high word of a given value.
+
+#### `extract_in_range`
+
+Extracts bits Ith to Jth of a given value.
+
+#### `extract_low_word`
+
+Extracts the low word of a given value.
+
+#### `get`
+
+Checks if all Iths... bits of a given value are enabled.
+
+#### `half_word_bit_size_of`
+
+Yields half of the size in bits of tp_type_t`.
+
+#### `high_word_mask`
+
+Yields the bitmask of the high word.
+
+#### `integers_to_mask`
+
+Converts a variadic sequence of integer arguments (e.g {1,1,0,1} into it's binary representation (e.g 0b1101).
+
+#### `low_word_mask`
+
+Yields the bitmask of the low word.
+
+#### `move`
+
+Copies each Iths... bits from `p_source` to `p_destination`
+
+#### `move_from`
+
+Moves N bits from the Ith position of `p_source1 to `p_destination.
+
+#### `move_from_to`
+
+Moves N bits from the Ith position of `p_source1 to `p_destination starting at position `p_output_index`.
+
+#### `move_high_word`
+
+Moves the high word of `p_source` to the high word of `p_destination`.
+
+#### `move_in_range`
+
+Moves bits Ith to Jth from `p_source` to `p_destination`.
+
+#### `move_in_range_to`
+
+Moves bits Ith to Jth from `p_source` to `p_destination` starting at position `p_output_index`.
+
+#### `move_low_word`
+
+Copies the low word of `p_source` to the high word of `p_destination`.
+
+#### `or_high_word`
+
+ORs `p_value1` with the high word of `p_value2`.
+
+#### `or_low_word`
+
+ORs `p_value1` with the low word of `p_value2`.
+
+#### `reverse`
+
+Reverses the bits of a given value.
+
+#### `reverse_from`
+
+Reverses N bits from the Ith position of a given value.
+
+#### `reverse_high_word`
+
+Reverses the high word of a given value.
+
+#### `reverse_low_word`
+
+Reverses the low word of a given value.
+
+#### `reverse_in_range`
+
+Reverses bits Ith to Jth from `p_source` to `p_destination`.
+
+#### `set`
+
+Sets each Iths... bits of a given value high or low depending on the given state.
+
+#### `set_from`
+
+Sets N bits from the Ith position of a given value high or low depending on the given state.
+
+#### `set_from_left`
+
+Sets N bits from the left (bit n) of a given value high or low depending on the given state.
+
+#### `set_from_right`
+
+Sets N bits from the right (bit n) of a given value high or low depending on the given state.
+
+#### `set_in_range`
+
+Sets bits Ith to Jth of a given value high or low depending on the given state.
+
+#### `swap`
+
+Swaps each Iths... bits of `p_value1` with those of `p_value2`.
+
+#### `swap_from`
+
+Swaps N bits from the Ith position of `p_value1` with those of `p_value2`.
+
+#### `swap_half_word`
+
+Swaps the low word with the high word of a given value.
+
+#### `swap_high_word`
+
+Swaps the high word of `p_source` with the high word of `p_destination`.
+
+#### `swap_in_range`
+
+Swaps bits Ith to Jth from `p_source` with those of `p_destination`.
+
+#### `swap_low_word`
+
+Swaps the high word of `p_source` with the high word of `p_destination`.
+
+#### `symetric_compare`
+
+compares the Ith bit of `p_value1` with the Jth bit of `p_value2`.
+
+#### `xor_high_word`
+
+XORs `p_value1` with the high word of `p_value2`.
+
+#### `xor_low_word`
+
+XORs `p_value1` with the high word of `p_value2`.
+
+## Implementation notes:
+Operations take generic integers of matching signedness, which prevents implicit conversions, signedness mismatching, and is safe against non-value-preserving integer conversion.
+
+To define partial overloads, in order to avoid duplicating every operation's overload(s), this library uses the approach that the gnu standard library uses for views, where adapters inherit `range_adapter`, and pull in `range_adapter::operator()` of which takes Ts and returns an adapter closure.
+
+However, in addition to this, the `range_adapter::operator()` overload carries over the constraints of the original adapters overload, by disambiguating with a defaulted template argument, and testing the original adapter's overload via `deducing this`.
+
+Operations do not overlap with algorithms applied to an integer through a bit view (which should be added to the standard library) e.g `std::ranges::some_algorithm(std::views::bits(integer_value), arguments...)`.
