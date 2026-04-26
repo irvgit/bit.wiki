@@ -39,9 +39,9 @@ auto result = value |
 
 All operations are constexpr and noexcept.
 
-All operations are composable and chainable; can be piped via operator|, for terse left-to-right reading code avoiding nested function calls.
+All operations are composable and chainable; can be piped via operator| for terse left-to-right reading code, avoiding nested function calls.
 
-All operations' result values preserve their value, that is, no integral promotion occurs.
+All operations result values preserve their value, that is, no integral promotion occurs.
 
 All operations enforce explicit behavior, such as preventing implicit conversions and signedness mismatching.
 
@@ -55,7 +55,7 @@ Raw bitwise operations are core primatives, their use is not ideal beyond simple
 
 Programmers should not litter their codebase with blocks of raw bitwise code just to perform simple operations, as it is horrible for other programmers to sift through just to know what obscured basic operation is being performed.
 
-Instead, by using a zero-overhead abstraction such as this library, code is made terse, descriptive, and homogenous, at no extra cost.
+Instead, by using a zero-overhead abstraction such as this library, code is made terse, descriptive, and homogeneous, at no extra cost.
 
 While the standard library's bit header provides some essential facilities, it is very much *some* and is lacking completeness; this library fixes that.
 
