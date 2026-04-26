@@ -57,7 +57,7 @@ Programmers should not litter their codebase with blocks of raw bitwise code jus
 
 Instead, by using a zero-overhead abstraction such as this library, code is made terse, descriptive, and homogenous, at no extra cost.
 
-While the standard library's bit header provides some essential facilities, it is very much *some*; is lacking completeness. this library fixes that.
+While the standard library's bit header provides some essential facilities, it is very much *some* and is lacking completeness; this library fixes that.
 
 ## More Examples
 
