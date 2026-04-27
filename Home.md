@@ -18,24 +18,20 @@ auto result = value |
 ```cpp
 {
     auto result = value;
-    result |= 1 << i;                                                         // set bits i, j, k high
+    result |= 1 << i;                                                          // set bits i, j, k high
     result |= 1 << j;
     result |= 1 << l;
-    result &= ~(((1 << (to - from + 1)) - 1) << from);                        // clear bits in the range of {from - to} 
-    result &= -1 << (sizeof(value) * 8 / 2);                                  // copy the high word from other_value
+    result &= ~(((1 << (to - from + 1)) - 1) << from);                         // clear bits in the range of {from - to} 
+    result &= -1 << (sizeof(value) * 8 / 2);                                   // copy the high word from other_value
     result |= value & (static_cast<decltype(value)>(-1) >> (sizeof(value) * 8 / 2));
     result &= static_cast<decltype(trim_right_count)>(-1) << trim_right_count; // disable n bits from the right
-    result &= static_cast<decltype(trim_left_count)>(-1) >> trim_left_count;  // disable n bits from the left
+    result &= static_cast<decltype(trim_left_count)>(-1) >> trim_left_count;   // disable n bits from the left
 }
 ```
 
 ## About
 
-- Single header file
-- No dependency
-- Zero-overhead
-- No compiler warnings
-- No implicit behavior
+This library is single header with no dependencies, to use, simply include `bit.hxx`.
 
 All operations are constexpr and noexcept.
 
@@ -45,7 +41,9 @@ All operations result values preserve their type, that is, the return value is u
 
 All operations enforce explicit behavior, preventing implicit conversions and signedness mismatching.
 
-Any operations with side effects are buffered; will only perform a single write assignment to their destination values.
+All operations are buffered, so for any operations with side effects (move and swap variants), only a single assignment write is performed per operation, preventing multiple writes to volatile registers.
+
+All Operations except from move and swap variants are idempotent and have no side effects.
 
 Any operations' comparisons are safe against non-value-preserving integer conversion (do not rely on implicit conversions that change the numeric value).
 
@@ -55,7 +53,7 @@ Raw bitwise operations are core primatives, their use beyond simple operations i
 
 Programmers should not litter their codebase with blocks of raw bitwise code just to perform simple operations, as it is horrible for other programmers to sift through just to know what obscured basic operation is being performed.
 
-Instead, by using a zero-overhead abstraction such as this library, code is made terse, descriptive, and homogeneous, at no extra cost.
+Instead, by using a robust zero-overhead abstraction such as this library, code is made safer, terse, descriptive, and homogeneous, at no extra cost.
 
 While the standard library's bit header provides some essential facilities, it is very much \**some*\* and is lacking completeness; this library fixes that.
 
@@ -65,21 +63,21 @@ Swapping some bits between 2 values:
 
 - **With** this library:
 ```cpp
-value1 | bit::mod::swap(value2, i, j, k);
+value1 |= bit::swap(value2, i, j, k, ...);
 ```
 
 - **Without** this library:
 ```cpp
-auto mask = decltype(value1){} | 1 << i | 1 << j | 1 << k;
+auto mask = decltype(value1){} | 1 << i | 1 << j | 1 << k | ...;
 auto value1_buffer = value1;
 value1 = (value1 & ~mask) | (value2 & mask);
 value2 = (value2 & ~mask) | (value1_buffer & mask);
 ```
 
-Real example; Copying the lower word betewen 2 registers to load MCU configuration bits:
+Real example; Copying the lower word between 2 registers to load MCU configuration bits:
 - **With** this library:
 ```cpp
-RCC->ICSCR | bit::mod::copy_low_word(from_register);
+RCC->ICSCR |= bit::copy_low_word(from_register);
 ```
 
 - **Without** this library:
@@ -89,32 +87,7 @@ RCC->ICSCR = (RCC->ICSCR & 0xFFFF0000) | (from_register & 0xFFFF);
 // RCC->ICSCR = (RCC->ICSCR & (((1 << 16) - 1) << 16)) | (from_register & ((1 << 16) - 1));
 ```
 
-
 ## Documentation:
-
-There are 3 versions of the API:
-
-**1)** normal adapters; in the root namespace `bit`.
-
-```cpp
-auto result = value | bit::something(...) | bit::something_else(...) | ... ;
-```
-
-- Destination values are passed by value; the original value is not modified, instead the new value is returned.
-- Operations are idempotent and have no side effects except from move and swap variants of which modify their source value.
-
-**2)** modifying adapters; in the namespace `bit::mod`.
-
-```cpp
-value | bit::mod::something(...) | bit::mod::something_else(...) | ... ;
-```
-
-- Destination values are passed by reference and are written to; the original value is modified.
-- Operations are not idempotent and have side effects of both the write to their source and destination values.
-
-**Note:** If buffering across multiple operations is required (preventing multiple writes to the first destination value), use the normal version, as this modifying version will perform multiple write assignments (one per operation).
-
-**3)** interface ; via `bit::interface`
 
 ### API
 
@@ -466,3 +439,7 @@ To define partial overloads, in order to avoid duplicating every operation's ove
 However, in addition to this, the `range_adapter::operator()` overload carries over the constraints of the original adapters overload, by disambiguating with a defaulted template argument, and testing the original adapter's overload through `deducing this`.
 
 Operations do not overlap with algorithms applied to an integer through a bit view (which should be added to the standard library) e.g `std::ranges::some_algorithm(std::views::bits(integer_value), arguments...)`.
+
+## Final notes
+
+
