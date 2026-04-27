@@ -2,7 +2,7 @@ Welcome to the bit wiki!
 
 # Bit
 
-This library is a composable zero-overhead bitwise operation abstraction library, containing over 70 powerful bitwise operation abstractions, that can elegantly and safely perform any desired bitwise operation.
+This library is a composable zero-overhead bitwise operation abstraction library, containing over 70 powerful bitwise operation abstractions that can elegantly and safely perform any desired bitwise operation.
 
 ## Example
 - **With** this library:
@@ -18,14 +18,14 @@ auto result = value |
 ```cpp
 {
     auto result = value;
-    result |= 1 << i;                                                                     // set bits i, j, k high
+    result |= 1 << i;                                                   // set bits i, j, k high
     result |= 1 << j;
     result |= 1 << l;
-    result &= ~(((1 << (to - from + 1)) - 1) << from);                                    // clear bits in the range of {from - to} 
-    result &= ~(((1 << (sizeof(value) * 8 / 2)) - 1) << (sizeof(value) * 8 / 2));         // copy the high word from other_value
-    result |= value & (((1 << (sizeof(value) * 8 / 2)) - 1) << (sizeof(value) * 8 / 2));
-    result &= ~((1 << trim_right_count) - 1));                                            // disable n bits from the right
-    result &= ~(((1 << trim_left_count) - 1) << ((sizeof(value) * 8) - left_trim_count)); // disable n bits from the left
+    result &= ~(((1 << (to - from + 1)) - 1) << from);                  // clear bits in the range of {from - to} 
+    result &= -1 << (sizeof(value) * 8 / 2);                            // copy the high word from other_value
+    result |= value & (decltype(value){-1} >> (sizeof(value) * 8 / 2));
+    result &= decltype(trim_right_count){-1} << trim_right_count;       // disable n bits from the right
+    result &= decltype(trim_left_count){-1} >> trim_left_count;         // disable n bits from the left
 }
 ```
 
@@ -41,7 +41,7 @@ All operations are constexpr and noexcept.
 
 All operations are composable and chainable; can be piped via operator| for terse left-to-right reading code, avoiding nested function calls.
 
-All operations result values preserve their value, that is, no integral promotion occurs.
+All operations result values preserve their type, that is, no integral promotion occurs.
 
 All operations enforce explicit behavior, such as preventing implicit conversions and signedness mismatching.
 
@@ -51,13 +51,13 @@ Any operations' comparisons are safe against non-value-preserving integer conver
 
 ## Motivation
 
-Raw bitwise operations are core primatives, their use is not ideal beyond simple operations as demonstrated.
+Raw bitwise operations are core primatives, their use beyond simple operations is not ideal as demonstrated.
 
 Programmers should not litter their codebase with blocks of raw bitwise code just to perform simple operations, as it is horrible for other programmers to sift through just to know what obscured basic operation is being performed.
 
 Instead, by using a zero-overhead abstraction such as this library, code is made terse, descriptive, and homogeneous, at no extra cost.
 
-While the standard library's bit header provides some essential facilities, it is very much *some* and is lacking completeness; this library fixes that.
+While the standard library's bit header provides some essential facilities, it is very much \**some*\* and is lacking completeness; this library fixes that.
 
 ## More Examples
 
@@ -65,21 +65,21 @@ Swapping some bits between 2 values:
 
 - **With** this library:
 ```cpp
-value1 | bit::mod::swap(value2, 4, 5, 7);
+value1 | bit::mod::swap(value2, i, j, k);
 ```
 
 - **Without** this library:
 ```cpp
-auto mask = 0b10110000;
+auto mask = decltype(value1){} | 1 << i | 1 << j | 1 << k;
 auto value1_buffer = value1;
 value1 = (value1 & ~mask) | (value2 & mask);
 value2 = (value2 & ~mask) | (value1_buffer & mask);
 ```
 
-Real example; Copying the lower word betewen 2 registers to load mcu configuration bits:
+Real example; Copying the lower word betewen 2 registers to load MCU configuration bits:
 - **With** this library:
 ```cpp
-RCC->ICSCR | bit::mod::copy_low_word_from(from_register);
+RCC->ICSCR | bit::mod::copy_low_word(from_register);
 ```
 
 - **Without** this library:
@@ -98,7 +98,7 @@ There are 2 versions of the API, normal and modifying.
 
 **2)** The modifying version in the namespace `bit::mod`.
 
-The modifying version wraps the normal version, however taking the destination values by reference and modifies them directly.
+The modifying version wraps the normal version, however, takes the destination values by reference and modifies them directly.
 
 **1)** Normal version:
 
@@ -453,10 +453,10 @@ XORs `p_value1` with the high word of `p_value2`.
 XORs `p_value1` with the high word of `p_value2`.
 
 ## Implementation notes:
-Operations take generic integers of matching signedness, which prevents implicit conversions, signedness mismatching, and is safe against non-value-preserving integer conversion.
+Operations take generic integers of matching signedness, which prevents implicit conversions and signedness mismatching.
 
-To define partial overloads, in order to avoid duplicating every operation's overload(s), this library uses the approach that the gnu standard library uses for views, where adapters inherit `range_adapter`, and pull in `range_adapter::operator()` of which takes Ts and returns an adapter closure.
+To define partial overloads, in order to avoid duplicating every operation's overload(s), this library uses the approach that the gnu standard library uses for `std::views`, where adapters inherit `range_adapter`, and pull in `range_adapter::operator()` of which takes Ts and returns an adapter closure.
 
-However, in addition to this, the `range_adapter::operator()` overload carries over the constraints of the original adapters overload, by disambiguating with a defaulted template argument, and testing the original adapter's overload via `deducing this`.
+However, in addition to this, the `range_adapter::operator()` overload carries over the constraints of the original adapters overload, by disambiguating with a defaulted template argument, and testing the original adapter's overload through `deducing this`.
 
 Operations do not overlap with algorithms applied to an integer through a bit view (which should be added to the standard library) e.g `std::ranges::some_algorithm(std::views::bits(integer_value), arguments...)`.
