@@ -41,11 +41,11 @@ All operations are constexpr and noexcept.
 
 All operations are composable and chainable; can be piped via operator| for terse left-to-right reading code, avoiding nested function calls.
 
-All operations result values preserve their type, that is, no integral promotion occurs.
+All operations result values preserve their type, that is, the return value is unaffected by integral promotion.
 
-All operations enforce explicit behavior, such as preventing implicit conversions and signedness mismatching.
+All operations enforce explicit behavior, preventing implicit conversions and signedness mismatching.
 
-Any operations with side effects are buffered for a single operation assignment, preventing multiple register write operations.
+Any operations with side effects are buffered; will only perform a single write assignment to their destination values.
 
 Any operations' comparisons are safe against non-value-preserving integer conversion (do not rely on implicit conversions that change the numeric value).
 
@@ -92,23 +92,29 @@ RCC->ICSCR = (RCC->ICSCR & 0xFFFF0000) | (from_register & 0xFFFF);
 
 ## Documentation:
 
-There are 2 versions of the API, normal and modifying.
+There are 3 versions of the API:
 
-**1)** The normal version is in the root namespace `bit`.
+**1)** normal adapters; in the root namespace `bit`.
 
-**2)** The modifying version in the namespace `bit::mod`.
-
-The modifying version wraps the normal version, however, takes the destination values by reference and modifies them directly.
-
-**1)** Normal version:
+```cpp
+auto result = value | bit::something(...) | bit::something_else(...) | ... ;
+```
 
 - Destination values are passed by value; the original value is not modified, instead the new value is returned.
 - Operations are idempotent and have no side effects except from move and swap variants of which modify their source value.
 
-**2)** Modifying version:
+**2)** modifying adapters; in the namespace `bit::mod`.
+
+```cpp
+value | bit::mod::something(...) | bit::mod::something_else(...) | ... ;
+```
 
 - Destination values are passed by reference and are written to; the original value is modified.
 - Operations are not idempotent and have side effects of both the write to their source and destination values.
+
+**Note:** If buffering across multiple operations is required (preventing multiple writes to the first destination value), use the normal version, as this modifying version will perform multiple write assignments (one per operation).
+
+**3)** interface ; via `bit::interface`
 
 ### API
 
@@ -186,7 +192,7 @@ The modifying version wraps the normal version, however, takes the destination v
 
 #### `shift_left/shift_right/bit_and/bit_xor/bit_or`
 
-Bitwise operator operations for pipe homogenuity without operator precedence or integral promotion.
+Bitwise operator operations for pipe homogeneity, which preserve their type, that is, their return values are unaffected by integral promotion.
 
 #### `align_by_weak_shift`
 
