@@ -51,7 +51,7 @@ All operations are constexpr and noexcept.
 
 All operations are composable and chainable; can be piped via operator| for terse left-to-right reading code, avoiding nested function calls.
 
-All operations result values preserve their type, that is, the return value is unaffected by integral promotion.
+All operations result values preserve their type, that is, their return type is unaffected by integral promotion.
 
 All operations enforce explicit behavior, preventing implicit conversions and signedness mismatching.
 
@@ -179,7 +179,7 @@ RCC->ICSCR = (RCC->ICSCR & 0xFFFF0000) | (from_register & 0xFFFF);
 
 #### `shift_left/shift_right/bit_and/bit_xor/bit_or`
 
-Bitwise operator operations for pipe homogeneity, which preserve their type, that is, their return values are unaffected by integral promotion.
+Bitwise operator operations for pipe homogeneity, which preserve their type, that is, their return types are unaffected by integral promotion.
 
 #### `align_by_weak_shift`
 
@@ -448,8 +448,8 @@ XORs `p_value1` with the high word of `p_value2`.
 ## Implementation notes:
 Operations take generic integers of matching signedness, which prevents implicit conversions and signedness mismatching.
 
-To define partial overloads, in order to avoid duplicating every operation's overload(s), this library uses the approach that the gnu standard library uses for `std::views`, where adapters inherit `range_adapter`, and pull in `range_adapter::operator()` of which takes Ts and returns an adapter closure.
+To define partial overloads, in order to avoid duplicating every operation's overload(s), this library uses the approach that the GNU standard library uses for `std::views`, where adapters inherit `range_adapter`, and pull in `range_adapter::operator()` of which takes Ts and returns an adapter closure.
 
 However, in addition to this, the `range_adapter::operator()` overload carries over the constraints of the original adapters overload, by disambiguating with a defaulted template argument, and testing the original adapter's overload through `deducing this`.
 
-Operations do not overlap with algorithms applied to an integer through a bit view (which should be added to the standard library) e.g `std::ranges::some_algorithm(std::views::bits(integer_value), arguments...)`.
+Operations do not overlap with algorithms applied to an integer through a bit view (which should be added to the standard library) e.g `std::ranges::some_algorithm(std::views::as_bits(integer_value), arguments...)`.
