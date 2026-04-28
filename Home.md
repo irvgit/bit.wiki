@@ -35,15 +35,22 @@ This library is single header with no dependencies, to use, simply include `bit.
 
 Operations are applied through standard C++ piping convention.
 
+___
+
 Operations pipe via `operator|`:
 ```cpp
 auto result = value | bit::adapter1(...) | bit::adapter2(...) | ...;
 ```
+
+___
+
 Operations can assign via `operator|=`:
 ```cpp
 value |= bit::adapter1(...) | bit::adapter2(...) | ...;
 ```
-In the example above where `value` is assigned to, only a single assignment write is performed across the entire sequence of operations.
+In the example above, only a single assignment write is performed across the entire sequence of operations.
+
+If `value` is volatile, then `operator|=` will return void, otherwise `operator|=` will return an lvalue reference to `value` (*see why in implementation notes*).
 
 ___
 
@@ -452,6 +459,14 @@ To define partial overloads, in order to avoid duplicating every operation's ove
 
 However, in addition to this, the `range_adapter::operator()` overload carries over the constraints of the original adapters overload, by disambiguating with a defaulted template argument, and testing the original adapter's overload through `deducing this`.
 
-The main adapter overloads are disabled for the user-end so that they are only callable from an adapter_closure, which prevents problems with the main overload being favored over the partial when using parameter packs.
+The main adapter overloads are disabled for the user-end so that they are only callable from an adapter_closure, which prevents problems with the main overload being favored over the partial when using parameter packs, e.g in the example below where the invocation should invoke the base overload, but instead would prefer the main overload.
+
+```
+base overload: operator()(arguments...)
+main overload: operator()(value, arguments...)
+invocation:    value | adapter(1);
+```
+
+If `value` is volatile, then `operator|=` will return void, otherwise `operator|=` will return an lvalue reference to `value`; this conditional is to prevent gcc's warning 'implicit dereference will not access object of type'.
 
 Operations do not overlap with algorithms applied to an integer through a bit view (which should be added to the standard library) e.g `std::ranges::some_algorithm(std::views::as_bits(integer_value), arguments...)`.
