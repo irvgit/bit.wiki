@@ -49,7 +49,7 @@ Any operations' comparisons are safe against non-value-preserving integer conver
 
 ## Motivation
 
-Raw bitwise operations are core primatives, their use beyond simple operations is not ideal as demonstrated.
+Raw bitwise operations are core primitives, their use beyond simple operations is not ideal as demonstrated.
 
 Programmers should not litter their codebase with blocks of raw bitwise code just to perform simple operations, as it is horrible for other programmers to sift through just to know what obscured basic operation is being performed.
 
@@ -439,7 +439,3 @@ To define partial overloads, in order to avoid duplicating every operation's ove
 However, in addition to this, the `range_adapter::operator()` overload carries over the constraints of the original adapters overload, by disambiguating with a defaulted template argument, and testing the original adapter's overload through `deducing this`.
 
 Operations do not overlap with algorithms applied to an integer through a bit view (which should be added to the standard library) e.g `std::ranges::some_algorithm(std::views::bits(integer_value), arguments...)`.
-
-## Final notes
-
-
