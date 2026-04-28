@@ -43,7 +43,7 @@ Operations can assign via `operator|=`:
 ```cpp
 value |= bit::adapter1(...) | bit::adapter2(...) | ...;
 ```
-In the example above, where `value` is assigned to, only a single assignment write is performed across the entire sequence of operations.
+In the example above where `value` is assigned to, only a single assignment write is performed across the entire sequence of operations.
 
 ___
 
@@ -451,5 +451,7 @@ Operations take generic integers of matching signedness, which prevents implicit
 To define partial overloads, in order to avoid duplicating every operation's overload(s), this library uses the approach that the GNU standard library uses for `std::views`, where adapters inherit `range_adapter`, and pull in `range_adapter::operator()` of which takes Ts and returns an adapter closure.
 
 However, in addition to this, the `range_adapter::operator()` overload carries over the constraints of the original adapters overload, by disambiguating with a defaulted template argument, and testing the original adapter's overload through `deducing this`.
+
+The main adapter overloads are disabled for the user-end so that they are only callable from an adapter_closure, which prevents problems with the main overload being favored over the partial when using parameter packs.
 
 Operations do not overlap with algorithms applied to an integer through a bit view (which should be added to the standard library) e.g `std::ranges::some_algorithm(std::views::as_bits(integer_value), arguments...)`.
