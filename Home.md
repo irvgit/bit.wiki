@@ -33,6 +33,20 @@ auto result = value |
 
 This library is single header with no dependencies, to use, simply include `bit.hxx`.
 
+Operations are applied through standard C++ piping convention.
+
+Operations pipe via `operator|`:
+```cpp
+auto result = value | bit::adapter1(...) | bit::adapter2(...) | ...;
+```
+Operations can assign via `operator|=`:
+```cpp
+value |= bit::adapter1(...) | bit::adapter2(...) | ...;
+```
+In the example above, where `value` is assigned to, only a single assignment write is performed across the entire sequence of operations.
+
+___
+
 All operations are constexpr and noexcept.
 
 All operations are composable and chainable; can be piped via operator| for terse left-to-right reading code, avoiding nested function calls.
@@ -51,7 +65,7 @@ Any operations' comparisons are safe against non-value-preserving integer conver
 
 Raw bitwise operations are core primitives, their use beyond simple operations is not ideal as demonstrated.
 
-Programmers should not litter their codebase with blocks of raw bitwise code just to perform simple operations, as it is horrible for other programmers to sift through just to know what obscured basic operation is being performed.
+Programmers should not litter their codebase with blocks of raw bitwise code just to perform simple operations, as it is horrible for other programmers to sift through just to decipher what obscured basic operation is being performed.
 
 Instead, by using a robust zero-overhead abstraction such as this library, code is made safer, terse, descriptive, and homogeneous, at no extra cost.
 
