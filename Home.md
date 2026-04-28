@@ -95,7 +95,7 @@ value1 = (value1 & ~mask) | (value2 & mask);
 value2 = (value2 & ~mask) | (value1_buffer & mask);
 ```
 
-Real example; Copying the lower word between 2 registers to load MCU configuration bits:
+Real example; Copying the low word between 2 registers to load MCU configuration bits:
 - **With** this library:
 ```cpp
 RCC->ICSCR |= bit::copy_low_word(from_register);
