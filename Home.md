@@ -23,9 +23,9 @@ auto result = value |
     result |= 1 << l;
     result &= ~(((1 << (to - from + 1)) - 1) << from);                         // clear bits in the range of {from - to} 
     result &= -1 << (sizeof(value) * 8 / 2);                                   // copy the high word from other_value
-    result |= value & (static_cast<decltype(value)>(-1) >> (sizeof(value) * 8 / 2));
-    result &= static_cast<decltype(trim_right_count)>(-1) << trim_right_count; // disable n bits from the right
-    result &= static_cast<decltype(trim_left_count)>(-1) >> trim_left_count;   // disable n bits from the left
+    result |= value & (-1u >> (sizeof(value) * 8 / 2));
+    result &= -1u << trim_right_count; // disable n bits from the right
+    result &= -1u >> trim_left_count;   // disable n bits from the left
 }
 ```
 
