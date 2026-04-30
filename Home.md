@@ -100,7 +100,7 @@ value1 = (value1 & ~mask) | (value2 & mask);
 value2 = (value2 & ~mask) | (value1_buffer & mask);
 ```
 
-Real example; Copying the low word between 2 registers to load MCU configuration bits:
+Real example: Load MCU configuration bits (copy the low word between 2 registers);
 - **With** this library:
 ```cpp
 RCC->ICSCR |= bit::copy_low_word(from_register);
@@ -117,7 +117,8 @@ RCC->ICSCR = (RCC->ICSCR & 0xFFFF0000) | (from_register & 0xFFFF);
 
 ### API
 
-- `shift_left/shift_right/bit_and/bit_xor/bit_or`
+- `shift_left/shift_right/bit_and/bit_xor/bit_or/bit_not`
+- `mul/div/add/sub`
 - `align_by_weak_shift`
 - `align_by_strong_shift`
 - `and_high_word`
@@ -189,9 +190,30 @@ RCC->ICSCR = (RCC->ICSCR & 0xFFFF0000) | (from_register & 0xFFFF);
 
 ### Description
 
-#### `shift_left/shift_right/bit_and/bit_xor/bit_or`
+#### `shift_left/shift_right/bit_and/bit_xor/bit_or/bit_not`
 
 Bitwise operator operations for pipe homogeneity, which preserve their type, that is, their return types are unaffected by integral promotion.
+
+#### `mul/div/add/sub`
+
+Arithmetic operator operations for pipe homogeneity, which preserve their type, that is, their return types are unaffected by integral promotion.
+
+These allow for both bitwise operations and arithmetic operations to sequence homogeneously:
+
+**With:**
+```cpp
+value |= bit::adapter1(...) | bit::adapter2(...) | bit::add(increase_by);
+```
+
+**Without:**
+```cpp
+value = (value | bit::adapter1(...) | bit::adapter2(...)) + increase_by;
+```
+
+Real example: Adjusting an MCU's clock frequency (extract and increase the frequency calibration value in a register);
+```cpp
+RRC->ICSR |= bit::extract_in_range(0u, 12u) | bit::add(percentage_increase_value);
+```
 
 #### `align_by_weak_shift`
 
