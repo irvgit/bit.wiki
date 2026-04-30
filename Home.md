@@ -194,6 +194,8 @@ RCC->ICSCR = (RCC->ICSCR & 0xFFFF0000) | (from_register & 0xFFFF);
 
 Bitwise operator operations for pipe homogeneity, which preserve their type, that is, their return types are unaffected by integral promotion.
 
+*See `mul/div/add/sub` below for use/rationale.*
+
 #### `mul/div/add/sub`
 
 Arithmetic operator operations for pipe homogeneity, which preserve their type, that is, their return types are unaffected by integral promotion.
