@@ -33,8 +33,6 @@ auto result = value |
 
 This library is single header with no dependencies, to use, simply include `bit.hxx`.
 
-Operations are applied through standard C++ piping convention.
-
 ___
 
 Operations pipe via `operator|`:
@@ -53,6 +51,13 @@ In the example above, only a single assignment write is performed across the ent
 If `value` is volatile, then `operator|=` will return void, otherwise `operator|=` will return an lvalue reference to `value` (*see why in implementation notes*).
 
 ___
+
+
+Operations are implemented with the widely-adopted adapter/adapter_closure pattern.
+
+Operations that take multiple arguments are pipe-only adapters.
+
+Operations that take a single argument are adapter closures, and are both pipe-able and invocable via `operator()`.
 
 All operations are constexpr and noexcept.
 
