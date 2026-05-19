@@ -119,6 +119,8 @@ RCC->ICSCR = (RCC->ICSCR & 0xFFFF0000) | (from_register & 0xFFFF);
 
 - `shift_left/shift_right/bit_and/bit_xor/bit_or/bit_not`
 - `mul/div/add/sub`
+- `mul_in_range/div_in_range/add_in_range/sub_in_range`
+- `mul_from/div_from/add_from/sub_from`
 - `align_by_weak_shift`
 - `align_by_strong_shift`
 - `and_high_word`
@@ -213,10 +215,13 @@ value |= bit::adapter1(...) | bit::adapter2(...) | bit::add(increase_by);
 value = (value | bit::adapter1(...) | bit::adapter2(...)) + increase_by;
 ```
 
-Real example: Adjusting an MCU's clock frequency (extract and increase the frequency calibration value in a register);
-```cpp
-RRC->ICSR |= bit::extract_in_range(0u, 12u) | bit::add(percentage_increase_value);
-```
+#### `mul_in_range/div_in_range/add_in_range/sub_in_range`
+
+Performs the arithmetic operation (mul/div/add/sub) on only bits Ith to Jth extracted and aligned.
+
+#### `mul_from/div_from/add_from/sub_from`
+
+Performs the arithmetic operation (mul/div/add/sub) on only N bits from the Ith position extracted and aligned.
 
 #### `align_by_weak_shift`
 
