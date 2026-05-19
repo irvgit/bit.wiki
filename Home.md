@@ -157,7 +157,8 @@ RCC->ICSCR = (RCC->ICSCR & 0xFFFF0000) | (from_register & 0xFFFF);
 - `get`
 - `half_word_bit_size_of`
 - `high_word_mask`
-- `integers_to_mask`
+- `integer_bit_sequence_to_mask`
+- `indices_to_mask`
 - `low_word_mask`
 - `move`
 - `move_from`
@@ -361,9 +362,13 @@ Yields half of the size in bits of tp_type_t`.
 
 Yields the bitmask of the high word.
 
-#### `integers_to_mask`
+#### `integer_bit_sequence_to_mask`
 
-Converts a variadic sequence of integer arguments (e.g {1,1,0,1} into it's binary representation (e.g 0b1101).
+Converts a variadic sequence of integer arguments (e.g {1,1,0,1} into its binary representation (e.g 0b1101).
+
+#### `indices_to_mask`
+
+Converts a variadic sequence of indices (e.g {0, 4, 5}) into its binary representation (e.g 100011)
 
 #### `low_word_mask`
 
