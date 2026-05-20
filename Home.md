@@ -121,13 +121,14 @@ RCC->ICSCR = (RCC->ICSCR & 0xFFFF0000) | (from_register & 0xFFFF);
 - `mul/div/add/sub`
 - `mul_in_range/div_in_range/add_in_range/sub_in_range`
 - `mul_from/div_from/add_from/sub_from`
+- `equal_to/not_equal_to`
 - `align_by_weak_shift`
 - `align_by_strong_shift`
 - `and_high_word`
 - `and_low_word`
 - `assign_by_sequence`
 - `bit_size_of`
-- `compare`
+- `asymmetric_compare`
 - `copy`
 - `copy_from`
 - `copy_from_to`
@@ -171,6 +172,8 @@ RCC->ICSCR = (RCC->ICSCR & 0xFFFF0000) | (from_register & 0xFFFF);
 - `move_low_word`
 - `or_high_word`
 - `or_low_word`
+- `read_from`
+- `read_in_range`
 - `reverse`
 - `reverse_from`
 - `reverse_high_word`
@@ -187,7 +190,6 @@ RCC->ICSCR = (RCC->ICSCR & 0xFFFF0000) | (from_register & 0xFFFF);
 - `swap_high_word`
 - `swap_in_range`
 - `swap_low_word`
-- `symetric_compare`
 - `xor_high_word`
 - `xor_low_word`
 
@@ -196,6 +198,10 @@ RCC->ICSCR = (RCC->ICSCR & 0xFFFF0000) | (from_register & 0xFFFF);
 #### `shift_left/shift_right/bit_and/bit_xor/bit_or/bit_not`
 
 Bitwise operator operations for pipe homogeneity, which preserve their type, that is, their return types are unaffected by integral promotion.
+
+#### `equal_to/not_equal_to`
+
+Comparison operator operations for pipe homogeneity.
 
 *See `mul/div/add/sub` below for use/rationale.*
 
@@ -243,13 +249,25 @@ ANDs `p_value1` with the low word of `p_value2`.
 
 Assigns the given bit sequence to `p_value1`, from a given offset.
 
+#### `asymmetric_compare`
+
+Compares the Ith bit of `value1` with the Ith bit of `value2`.
+
 #### `bit_size_of`
 
 Yields the size in bits of tp_type_t`.
 
 #### `compare`
 
-Compares the Ith bit of `value1` with the Ith bit of `value2`.
+Compares each Iths... bits of `p_value1` with each Iths... bits of `p_value2`.
+
+#### `compare_from`
+
+Compares N bits from the Ith position of `p_value1` with those of `p value2`.
+
+#### `compare_in_range`
+
+Compares bits Ith to Jth from `p_value` with those of `p_value2`.
 
 #### `copy`
 
@@ -415,6 +433,14 @@ ORs `p_value1` with the high word of `p_value2`.
 
 ORs `p_value1` with the low word of `p_value2`.
 
+#### `read_from`
+
+Reads N bits from the Ith position of a given value, that is, extracts and right shift aligns.
+
+#### `read_in_range`
+
+Reads bits Ith to Jth of a given value, that is, extracts and right shift aligns.
+
 #### `reverse`
 
 Reverses the bits of a given value.
@@ -478,10 +504,6 @@ Swaps bits Ith to Jth from `p_source` with those of `p_destination`.
 #### `swap_low_word`
 
 Swaps the high word of `p_source` with the high word of `p_destination`.
-
-#### `symetric_compare`
-
-compares the Ith bit of `p_value1` with the Jth bit of `p_value2`.
 
 #### `xor_high_word`
 
