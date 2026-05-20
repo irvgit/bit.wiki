@@ -118,6 +118,7 @@ RCC->ICSCR = (RCC->ICSCR & 0xFFFF0000) | (from_register & 0xFFFF);
 ### API
 
 - `shift_left/shift_right/bit_and/bit_xor/bit_or/bit_not`
+- `equal_to/not_equal_to`
 - `mul/div/add/sub`
 - `mul_in_range/div_in_range/add_in_range/sub_in_range`
 - `mul_from/div_from/add_from/sub_from`
@@ -127,8 +128,11 @@ RCC->ICSCR = (RCC->ICSCR & 0xFFFF0000) | (from_register & 0xFFFF);
 - `and_high_word`
 - `and_low_word`
 - `assign_by_sequence`
-- `bit_size_of`
 - `asymmetric_compare`
+- `bit_size_of`
+- `compare`
+- `compare_from`
+- `compare_in_range`
 - `copy`
 - `copy_from`
 - `copy_from_to`
@@ -190,6 +194,8 @@ RCC->ICSCR = (RCC->ICSCR & 0xFFFF0000) | (from_register & 0xFFFF);
 - `swap_high_word`
 - `swap_in_range`
 - `swap_low_word`
+- `write_from`
+- `write_in_range`
 - `xor_high_word`
 - `xor_low_word`
 
@@ -504,6 +510,14 @@ Swaps bits Ith to Jth from `p_source` with those of `p_destination`.
 #### `swap_low_word`
 
 Swaps the high word of `p_source` with the high word of `p_destination`.
+
+#### `write_from`
+
+Writes the source value into the destination value at the bit range denoted by N bits from the Ith position.
+
+#### `write_in_range`
+
+Writes the source value into the destination value at the bit range denoted by bits Ith to Jth, 
 
 #### `xor_high_word`
 
